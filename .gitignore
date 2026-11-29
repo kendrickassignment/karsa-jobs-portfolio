@@ -1,0 +1,19 @@
+﻿# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Kubernetes secrets
+**/mongo-secret.yml
+
+# Audit dan file lokal
+AUDIT-BUNDLE.txt
+**/AUDIT-BUNDLE.txt
+
+# Dependencies and build output
+**/node_modules/
+**/dist/
+
+# OS files
+Thumbs.db
+.DS_Store

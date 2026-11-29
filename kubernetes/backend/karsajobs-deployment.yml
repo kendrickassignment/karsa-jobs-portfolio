@@ -1,0 +1,41 @@
+# Deployment backend Karsa Jobs (Go API)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karsajobs
+  labels:
+    app: karsajobs
+spec:
+  replicas: 2                     # dua replika agar lebih tersedia
+  selector:
+    matchLabels:
+      app: karsajobs
+  template:
+    metadata:
+      labels:
+        app: karsajobs
+    spec:
+      containers:
+        - name: karsajobs
+          # GANTI kendrickassignment dengan username GitHub Anda (huruf kecil)
+          image: ghcr.io/kendrickassignment/karsajobs:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP_PORT
+              value: "8080"
+            # Host MongoDB = nama Service MongoDB
+            - name: MONGO_HOST
+              value: mongo-service
+            # Username & password diambil dari Secret MongoDB
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_ROOT_USERNAME
+            - name: MONGO_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_ROOT_PASSWORD

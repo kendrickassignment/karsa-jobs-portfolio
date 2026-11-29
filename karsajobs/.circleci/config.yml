@@ -1,0 +1,56 @@
+# CI branch karsajobs (backend)
+# Environment Variables di Project Settings CircleCI: GITHUB_USERNAME, PASSWORD_GITHUB
+version: 2.1
+
+jobs:
+  # Lint Dockerfile dengan hadolint
+  lint-dockerfile:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - run:
+          name: Install hadolint
+          command: |
+            sudo wget -O /bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+            sudo chmod +x /bin/hadolint
+      - run:
+          name: Run hadolint
+          command: hadolint Dockerfile
+
+  # Unit test backend
+  test-app:
+    docker:
+      - image: cimg/go:1.20
+    steps:
+      - checkout
+      - run:
+          name: Run unit test
+          command: go test -v -short --count=1 $(go list ./...)
+
+  # Build & push image ke GHCR
+  build-app-karsajobs:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - setup_remote_docker
+      - run:
+          name: Build image
+          command: docker build -t ghcr.io/${GITHUB_USERNAME}/karsajobs:latest .
+      - run:
+          name: Login ke GHCR
+          command: echo "$PASSWORD_GITHUB" | docker login ghcr.io -u "$GITHUB_USERNAME" --password-stdin
+      - run:
+          name: Push image
+          command: docker push ghcr.io/${GITHUB_USERNAME}/karsajobs:latest
+
+workflows:
+  karsajobs-pipeline:
+    jobs:
+      - lint-dockerfile
+      - test-app
+      - build-app-karsajobs:
+          requires:
+            - lint-dockerfile
+            - test-app

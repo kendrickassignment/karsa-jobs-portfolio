@@ -1,0 +1,13 @@
+# Service backend, diekspos lewat NodePort agar bisa diakses dari luar cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: karsajobs-service
+spec:
+  type: NodePort
+  selector:
+    app: karsajobs
+  ports:
+    - port: 8080                  # port Service
+      targetPort: 8080            # port container
+      nodePort: 30080             # custom Node Port (rentang 30000-32767)

@@ -1,0 +1,48 @@
+# StatefulSet MongoDB (database butuh identitas & storage yang stabil)
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongo
+spec:
+  serviceName: mongo-service      # harus sama dengan nama headless Service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:6.0
+          # Pakai konfigurasi dari ConfigMap yang di-mount ke /config
+          args: ["--config", "/config/mongo.conf", "--bind_ip_all"]
+          ports:
+            - containerPort: 27017
+          env:
+            # Kredensial root dibaca dari file (berasal dari Secret)
+            - name: MONGO_INITDB_ROOT_USERNAME_FILE
+              value: /etc/mongo-credentials/MONGO_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD_FILE
+              value: /etc/mongo-credentials/MONGO_ROOT_PASSWORD
+          volumeMounts:
+            - name: mongo-data          # Persistent Volume
+              mountPath: /data/db
+            - name: mongo-config        # ConfigMap
+              mountPath: /config
+            - name: mongo-credentials   # Secret
+              mountPath: /etc/mongo-credentials
+              readOnly: true
+      volumes:
+        - name: mongo-data
+          persistentVolumeClaim:
+            claimName: mongo-pvc
+        - name: mongo-config
+          configMap:
+            name: mongo-config
+        - name: mongo-credentials
+          secret:
+            secretName: mongo-secret
+
